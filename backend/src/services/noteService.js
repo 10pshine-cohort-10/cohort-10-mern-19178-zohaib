@@ -12,13 +12,13 @@ async function getOne(id, userId) {
 
 async function create(userId, title, content) {
   const id = await noteRepository.create(userId, title, content);
-  return noteRepository.findById(id, userId);
+  return getOne(id, userId);
 }
 
 async function update(id, userId, title, content) {
   const affected = await noteRepository.update(id, userId, title, content);
   if (!affected) throw new Error('Note not found');
-  return noteRepository.findById(id, userId);
+  return getOne(id, userId);
 }
 
 async function remove(id, userId) {

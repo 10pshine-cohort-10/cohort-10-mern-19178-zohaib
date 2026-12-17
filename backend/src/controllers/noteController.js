@@ -1,14 +1,21 @@
+const logger = require('../config/logger');
 const noteService = require('../services/noteService');
 
 function handleError(res, err) {
-  const status = err.message === 'Note not found' ? 404 : 500;
-  res.status(status).json({ message: err.message });
+  if (err.message === 'Note not found') {
+    return res.status(404).json({ message: err.message });
+  }
+  logger.error(err);
+  res.status(500).json({ message: 'Internal server error' });
 }
 
 function validate(body) {
   const { title, content } = body || {};
   if (typeof title !== 'string' || !title.trim()) {
     return { error: 'Title is required' };
+  }
+  if (title.trim().length > 255) {
+    return { error: 'Title must be at most 255 characters' };
   }
   if (content !== undefined && typeof content !== 'string') {
     return { error: 'Content must be a string' };
