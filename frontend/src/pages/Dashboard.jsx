@@ -11,6 +11,7 @@ function Dashboard() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
 
   const loadNotes = async () => {
@@ -27,12 +28,16 @@ function Dashboard() {
   }, []);
 
   const handleDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    setError('');
     try {
       await client.delete(`/notes/${deleteId}`);
-      loadNotes();
+      await loadNotes();
     } catch (err) {
       setError('Could not delete note');
     } finally {
+      setDeleting(false);
       setDeleteId(null);
     }
   };
@@ -87,9 +92,9 @@ function Dashboard() {
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-semibold text-lg mb-2 truncate">{note.title}</h3>
                   <div
-  className="text-sm text-slate-500 line-clamp-3 mb-5"
-  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note.content) }}
-/>
+                    className="text-sm text-slate-500 line-clamp-3 mb-5"
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note.content) }}
+                  />
                   <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span className="text-xs text-slate-400">
                       {new Date(note.updated_at).toLocaleDateString()}
@@ -129,15 +134,17 @@ function Dashboard() {
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setDeleteId(null)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-600 hover:bg-slate-50 transition"
+                disabled={deleting}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-600 hover:bg-slate-50 transition disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold shadow-md shadow-red-200 transition"
+                disabled={deleting}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold shadow-md shadow-red-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Delete
+                {deleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </div>
