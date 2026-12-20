@@ -4,4 +4,5 @@ node_modules/
 dist/
 build/
 coverage/
-.DS_Storebackend/test.http
+.DS_Store
+backend/test.http
